@@ -1,0 +1,113 @@
+<!-- src/main/resources/templates/etudiant/reservation-form.html -->
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Réserver une salle</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header class="topbar">
+    <div class="brand">Espace étudiant</div>
+    <a class="btn btn-light" th:href="@{/etudiant/dashboard}">Retour au dashboard</a>
+</header>
+
+<main class="container narrow">
+
+    <section class="card">
+        <h1>Réserver une salle</h1>
+        <p class="muted">
+            Votre demande sera envoyée à l'administration pour validation.
+        </p>
+
+        <form th:action="@{/etudiant/reservations}"
+              th:object="${reservationForm}"
+              method="post"
+              data-reservation-form>
+
+            <div class="grid-2">
+                <div class="field">
+                    <label>Nom</label>
+                    <input type="text" th:value="${etudiant.nom}" readonly>
+                </div>
+
+                <div class="field">
+                    <label>Prénom</label>
+                    <input type="text" th:value="${etudiant.prenom}" readonly>
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="raison">Raison de la réservation</label>
+                <textarea id="raison"
+                          th:field="*{raison}"
+                          rows="4"
+                          placeholder="Ex. : séance de rattrapage, réunion du club..."></textarea>
+                <p class="error" th:if="${#fields.hasErrors('raison')}" th:errors="*{raison}"></p>
+            </div>
+
+            <div class="field">
+                <label for="salleId">Salle</label>
+                <select id="salleId" th:field="*{salleId}">
+                    <option value="">-- Choisir une salle --</option>
+                    <option th:each="s : ${salles}"
+                            th:value="${s.id}"
+                            th:text="${s.nom + ' — capacité ' + s.capacite + ' personnes'}">
+                    </option>
+                </select>
+                <p class="error" th:if="${#fields.hasErrors('salleId')}" th:errors="*{salleId}"></p>
+            </div>
+
+            <div class="grid-3">
+                <div class="field">
+                    <label for="dateReservation">Date</label>
+                    <input type="date" id="dateReservation" th:field="*{dateReservation}">
+                    <p class="error" th:if="${#fields.hasErrors('dateReservation')}"
+                       th:errors="*{dateReservation}"></p>
+                </div>
+
+                <div class="field">
+                    <label for="heureDebut">Heure de début</label>
+                    <input type="time" id="heureDebut" th:field="*{heureDebut}">
+                    <p class="error" th:if="${#fields.hasErrors('heureDebut')}"
+                       th:errors="*{heureDebut}"></p>
+                </div>
+
+                <div class="field">
+                    <label for="heureFin">Heure de fin</label>
+                    <input type="time" id="heureFin" th:field="*{heureFin}">
+                    <p class="error" th:if="${#fields.hasErrors('heureFin')}"
+                       th:errors="*{heureFin}"></p>
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="nombreParticipants">Nombre de participants</label>
+                <input type="number"
+                       id="nombreParticipants"
+                       th:field="*{nombreParticipants}"
+                       min="1"
+                       placeholder="Ex. : 15">
+                <p class="error" th:if="${#fields.hasErrors('nombreParticipants')}"
+                   th:errors="*{nombreParticipants}"></p>
+            </div>
+
+            <div class="alert alert-error" th:if="${#fields.hasGlobalErrors()}">
+                <p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
+            </div>
+
+            <div class="actions">
+                <a class="btn btn-light" th:href="@{/etudiant/dashboard}">Annuler</a>
+                <button type="submit" class="btn btn-primary">Envoyer la demande</button>
+            </div>
+
+        </form>
+    </section>
+
+</main>
+
+<script th:src="@{/js/reservation-form.js}"></script>
+</body>
+</html>

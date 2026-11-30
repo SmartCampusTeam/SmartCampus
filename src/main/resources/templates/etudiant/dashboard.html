@@ -1,0 +1,80 @@
+<!-- src/main/resources/templates/etudiant/dashboard.html -->
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Espace étudiant</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header class="topbar">
+    <div class="brand">Espace étudiant</div>
+    <form th:action="@{/logout}" method="post">
+        <button type="submit" class="btn btn-light">Déconnexion</button>
+    </form>
+</header>
+
+<main class="container">
+
+    <section class="hero">
+        <div>
+            <h1>Bonjour <span th:text="${etudiant.prenom}">Amine</span></h1>
+            <p>
+                Chef de club —
+                <span th:text="${etudiant.email}">amine@ecole.ma</span>
+            </p>
+        </div>
+
+        <a class="btn btn-primary" th:href="@{/etudiant/reservations/nouvelle}">
+            + Réserver une salle
+        </a>
+    </section>
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+    <section class="card">
+        <h2>Mes demandes de réservation</h2>
+
+        <table>
+            <thead>
+            <tr>
+                <th>Salle</th>
+                <th>Date</th>
+                <th>Créneau</th>
+                <th>Raison</th>
+                <th>Participants</th>
+                <th>Statut</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            <tr th:each="r : ${reservations}">
+                <td th:text="${r.salle.nom}">Salle A101</td>
+                <td th:text="${r.dateReservation}">2026-12-01</td>
+                <td th:text="${r.heureDebut + ' - ' + r.heureFin}">14:00 - 16:00</td>
+                <td th:text="${r.raison}">Réunion du club</td>
+                <td th:text="${r.nombreParticipants}">15</td>
+                <td>
+                    <span class="badge"
+                          th:classappend="${'badge-' + #strings.toLowerCase(r.statut.name())}"
+                          th:text="${r.statut}">
+                        EN_ATTENTE
+                    </span>
+                </td>
+            </tr>
+
+            <tr th:if="${#lists.isEmpty(reservations)}">
+                <td colspan="6" class="empty">
+                    Aucune demande de réservation pour le moment.
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+</main>
+
+</body>
+</html>
