@@ -39,7 +39,7 @@ pipeline {
                     usernameVariable: 'DOCKER_USER',
                     passwordVariable: 'DOCKER_PASS'
                 )]) {
-                    bat 'echo %DOCKER_PASS% | %DOCKER% login -u %DOCKER_USER% --password-stdin'
+                    bat 'powershell -NoProfile -NonInteractive -Command "$env:DOCKER_PASS | & $env:DOCKER login --username $env:DOCKER_USER --password-stdin; exit $LASTEXITCODE"'
                     bat '%DOCKER% push ikramessaleh/smart-campus:latest'
                 }
             }
