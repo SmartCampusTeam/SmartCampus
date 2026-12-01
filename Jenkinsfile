@@ -6,15 +6,6 @@ pipeline {
         jdk 'JDK 21'
     }
 
-    stages {
-        stage('Checkout') {
-            steps {
-                git branch: 'main',
-                    credentialsId: 'github-credentials',
-                    url: 'https://github.com/ton-compte/Smart_Campus_Etudiant.git'
-            }
-        }
-
         stage('Build') {
             steps {
                 bat 'mvn clean package -DskipTests'
