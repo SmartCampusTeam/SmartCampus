@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: smart-campus
-          image: toncompte/smart-campus:latest
+          image: ikramessaleh/smart-campus:latest
           ports:
             - containerPort: 8082
           env:

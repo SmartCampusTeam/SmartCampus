@@ -23,7 +23,7 @@ pipeline {
 
         stage('Docker Build') {
             steps {
-                bat 'docker build -t toncompte/smart-campus:latest .'
+                bat '"C:\\Users\\THINKPAD\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" build -t ikramessaleh/smart-campus:latest .'
             }
         }
 
@@ -31,7 +31,7 @@ pipeline {
             steps {
                 withCredentials([usernamePassword(credentialsId: 'dockerhub', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
                     bat 'echo %DOCKER_PASS% | docker login -u %DOCKER_USER% --password-stdin'
-                    bat 'docker push toncompte/smart-campus:latest'
+                    bat '"C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe" push ikramessaleh/smart-campus:latest'
                 }
             }
         }
