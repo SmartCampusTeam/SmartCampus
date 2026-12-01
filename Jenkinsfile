@@ -47,8 +47,15 @@ pipeline {
 
         stage('Deploy Kubernetes') {
             steps {
-                bat '%KUBECTL% apply -f k8s/deployment.yaml'
-                bat '%KUBECTL% apply -f k8s/service.yaml'
+                withCredentials([file(
+                    credentialsId: 'docker-desktop-kubeconfig',
+                    variable: 'KUBECONFIG'
+                )]) {
+                    bat '"%KUBECTL%" config current-context'
+                    bat '"%KUBECTL%" cluster-info'
+                    bat '"%KUBECTL%" apply -f k8s/deployment.yaml'
+                    bat '"%KUBECTL%" apply -f k8s/service.yaml'
+                }
             }
         }
     }
