@@ -6,6 +6,11 @@ pipeline {
         jdk 'JDK 21'
     }
 
+    environment {
+        DOCKER  = 'C:\\Users\\THINKPAD\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe'
+        KUBECTL = 'C:\\Users\\THINKPAD\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\kubectl.exe'
+    }
+
     stages {
         stage('Checkout') {
             steps {
@@ -23,24 +28,27 @@ pipeline {
 
         stage('Docker Build') {
             steps {
-                bat '"C:\\Users\\THINKPAD\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" build -t ikramessaleh/smart-campus:latest .'
+                bat '%DOCKER% build -t ikramessaleh/smart-campus:latest .'
             }
         }
 
         stage('Docker Push') {
             steps {
-                withCredentials([usernamePassword(credentialsId: 'dockerhub', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
-                    bat 'echo %DOCKER_PASS% | docker login -u %DOCKER_USER% --password-stdin'
-                    bat '"C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe" push ikramessaleh/smart-campus:latest'
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub',
+                    usernameVariable: 'DOCKER_USER',
+                    passwordVariable: 'DOCKER_PASS'
+                )]) {
+                    bat 'echo %DOCKER_PASS% | %DOCKER% login -u %DOCKER_USER% --password-stdin'
+                    bat '%DOCKER% push ikramessaleh/smart-campus:latest'
                 }
             }
         }
 
         stage('Deploy Kubernetes') {
             steps {
-                bat 'kubectl apply -f k8s/deployment.yaml'
-                bat 'kubectl apply -f k8s/service.yaml'
-                bat 'kubectl rollout status deployment/smart-campus'
+                bat '%KUBECTL% apply -f k8s/deployment.yaml'
+                bat '%KUBECTL% apply -f k8s/service.yaml'
             }
         }
     }
