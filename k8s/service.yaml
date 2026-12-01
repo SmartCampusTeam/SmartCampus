@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: smart-campus-service
+spec:
+  type: LoadBalancer
+  selector:
+    app: smart-campus
+  ports:
+    - port: 80
+      targetPort: 8082
