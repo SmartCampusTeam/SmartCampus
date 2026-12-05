@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: smartcampus-prof-service
+spec:
+  selector:
+    app: smartcampus-prof
+  ports:
+  - port: 80
+    targetPort: 8081

@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SmartCampus — ENSA Khouribga</title>
+  <meta name="description" content="Réservez les salles de l'ENSA Khouribga : carte du campus, demandes justifiées, réponses en temps réel.">
+  <link rel="icon" href="/img/logo-smartcampus.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--paper:#f6f0e4;--paper-2:#eee5d1;--card:#fffdf8;--ink:#1b2a4a;--ink-2:#2d4170;--brick:#b8472a;--brick-d:#98381f;
+      --ochre:#d99a2b;--olive:#4f7a3f;--sky:#2e6190;--txt:#27304a;--muted:#6f6a5d;--line:#e3d9c3;
+      --serif:"Fraunces",Georgia,"Times New Roman",serif;--hand:"Caveat","Segoe Script","Bradley Hand",cursive}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}
+    body{margin:0;font-family:"Inter","Segoe UI",system-ui,sans-serif;background:var(--paper);color:var(--txt);line-height:1.55;overflow-x:hidden}
+    body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.06'/%3E%3C/svg%3E")}
+    header,main,footer{position:relative;z-index:1}
+    a{color:inherit}
+    .hand{font-family:var(--hand);font-weight:600;color:var(--brick);font-size:26px;line-height:1}
+    h1,h2,h3{font-family:var(--serif);color:var(--ink);margin:0}
+
+    /* barre du haut */
+    .top{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px 6vw}
+    .logo{display:flex;align-items:center;gap:12px;text-decoration:none}
+    .logo .ensa{background:#fff;border-radius:10px;padding:5px 9px;border:1px solid var(--line)}.logo .ensa img{display:block;height:34px}
+    .logo b{font-family:var(--serif);font-size:22px;color:var(--ink)}
+    .top nav{display:flex;gap:26px;font-size:14.5px}.top nav a{text-decoration:none;color:var(--muted)}.top nav a:hover{color:var(--brick)}
+    .cta{background:var(--ink);color:#fff;border-radius:8px;padding:9px 18px;text-decoration:none;font-weight:600;font-size:14px}.cta:hover{background:var(--brick)}
+
+    /* hero */
+    .hero{display:grid;grid-template-columns:1.15fr 1fr;gap:56px;align-items:center;padding:34px 6vw 64px}
+    .hero h1{font-size:clamp(34px,4.6vw,58px);line-height:1.08;margin:10px 0 18px;letter-spacing:-.5px}
+    .swap{color:var(--brick);display:inline-block;transition:opacity .35s,transform .35s}
+    .swap.out{opacity:0;transform:translateY(8px)}
+    .lead{font-size:18px;color:#4a4a44;max-width:560px;margin:0 0 22px}
+    .ticks{list-style:none;padding:0;margin:0 0 30px;display:grid;gap:10px}
+    .ticks li{padding-left:30px;position:relative}
+    .ticks li::before{content:"✓";position:absolute;left:0;top:1px;width:20px;height:20px;border-radius:50%;background:var(--olive);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+    .live{display:flex;gap:28px;flex-wrap:wrap;padding-top:22px;border-top:1.5px dashed #cdbf9f}
+    .live div{min-width:92px}.live b{display:block;font-family:var(--serif);font-size:38px;color:var(--ink);line-height:1}
+    .live span{font-size:13px;color:var(--muted)}
+    .pulse{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--olive);margin-right:7px;animation:pulse 1.8s infinite}
+    @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(79,122,63,.5)}70%{box-shadow:0 0 0 10px rgba(79,122,63,0)}100%{box-shadow:0 0 0 0 rgba(79,122,63,0)}}
+    .bar{height:8px;border-radius:6px;background:#e6c9c0;overflow:hidden;margin-top:14px;max-width:420px}.bar i{display:block;height:100%;width:0;background:var(--olive);transition:width 1.2s ease}
+
+    /* carte de connexion */
+    .login{position:relative;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:34px 32px 28px;box-shadow:0 2px 0 #fff inset,0 18px 40px rgba(80,60,20,.16);transform:rotate(.6deg)}
+    .login::before{content:"";position:absolute;top:-14px;left:50%;width:120px;height:28px;margin-left:-60px;background:rgba(217,154,43,.55);transform:rotate(-2deg);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+    .login .note{position:absolute;right:6px;top:-48px;transform:rotate(4deg)}
+    .login h2{font-size:28px;margin-bottom:4px}
+    .login p.sub{margin:0 0 20px;color:var(--muted)}
+    label{display:block;font-size:13px;font-weight:600;color:#5a564a;margin:0 0 14px}
+    input{display:block;width:100%;margin-top:6px;padding:12px 14px;border:1.5px solid #d8ccb2;border-radius:8px;font:inherit;background:#fff;color:var(--txt)}
+    input:focus{outline:3px solid rgba(184,71,42,.18);border-color:var(--brick)}
+    .pw{position:relative}.pw button{position:absolute;right:8px;top:34px;background:none;border:0;color:var(--muted);cursor:pointer;font-size:13px}
+    .btn{width:100%;padding:13px;border:0;border-radius:8px;background:var(--brick);color:#fff;font:inherit;font-weight:700;font-size:15px;cursor:pointer;transition:.15s}
+    .btn:hover{background:var(--brick-d);transform:translateY(-1px)}.btn:disabled{opacity:.6;cursor:wait}
+    .err{display:none;background:#f6d9d1;color:#8f2f19;border-radius:8px;padding:10px 12px;margin:0 0 14px;font-size:13.5px}.err.show{display:block}
+    .already{display:none;background:#dfeccf;color:#2f5d23;border-radius:8px;padding:10px 12px;margin:0 0 16px;font-size:14px}.already.show{display:block}
+    .already a{font-weight:700}
+    .demo{margin-top:20px;padding-top:16px;border-top:1.5px dashed #d8ccb2;font-size:13px;color:var(--muted)}
+    .demo div{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+    .chipbtn{border:1.5px solid #cbbd9c;background:var(--paper);color:var(--ink);border-radius:20px;padding:5px 13px;font:inherit;font-size:13px;cursor:pointer}.chipbtn:hover{background:var(--paper-2)}
+
+    /* sections */
+    section.s{padding:70px 6vw}
+    section.s h2{font-size:clamp(28px,3.4vw,42px);max-width:720px;margin:6px 0 34px;line-height:1.12}
+    .alt{background:var(--paper-2)}
+    .story{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center}
+    .steps{display:grid;gap:18px}
+    .step{display:grid;grid-template-columns:52px 1fr;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px 18px;box-shadow:0 8px 20px rgba(80,60,20,.07)}
+    .step:nth-child(odd){transform:rotate(-.5deg)}.step:nth-child(even){transform:rotate(.5deg)}
+    .step .n{font-family:var(--hand);font-size:40px;color:var(--brick);line-height:1;border:2px solid var(--brick);border-radius:50%;width:48px;height:48px;display:flex;align-items:center;justify-content:center}
+    .step h3{font-size:18px;margin-bottom:2px}.step p{margin:0;color:#55524a;font-size:15px}
+    .minimap{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px;box-shadow:0 14px 30px rgba(80,60,20,.12)}
+    .minimap svg{width:100%;height:auto;display:block}
+    .minimap rect.r{transition:fill .6s}
+    .minimap .cap{display:flex;gap:16px;font-size:13px;color:var(--muted);margin-top:10px;flex-wrap:wrap}.cap i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}
+    .tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+    .tab{border:1.5px solid #cbbd9c;background:transparent;border-radius:30px;padding:9px 20px;font:inherit;font-weight:600;color:var(--ink);cursor:pointer}
+    .tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+    .role{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center;min-height:210px}
+    .role h3{font-size:26px;margin-bottom:10px}.role ul{margin:0;padding-left:20px;display:grid;gap:8px}
+    .role .quote{font-family:var(--hand);font-size:30px;color:var(--brick);line-height:1.15;transform:rotate(-1.5deg);background:#fff3b8;padding:22px 24px;box-shadow:3px 4px 0 rgba(0,0,0,.1);border-radius:2px}
+    .why{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+    .why div{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:22px}
+    .why s{display:block;color:#9a9484;font-family:var(--hand);font-size:26px;text-decoration-color:var(--brick);text-decoration-thickness:2px}
+    .why b{display:block;font-family:var(--serif);font-size:20px;color:var(--ink);margin:6px 0 6px}
+    .why p{margin:0;color:#55524a;font-size:15px}
+    footer{padding:34px 6vw;background:var(--ink);color:#c9cfdd;font-size:14px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+    footer b{font-family:var(--serif);color:#fff}
+    .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s,transform .7s}.reveal.in{opacity:1;transform:none}
+    @media(max-width:900px){.hero,.story,.role{grid-template-columns:1fr}.why{grid-template-columns:1fr}.top nav{display:none}.login .note{display:none}}
+    @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+  </style>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#haut">
+    <span class="ensa"><img src="/img/logo-ensa.png" alt="ENSA Khouribga" onerror="this.parentElement.style.display='none'"></span>
+    <img src="/img/logo-smartcampus.svg" alt="" width="38" height="38"><b>SmartCampus</b>
+  </a>
+  <nav><a href="#journee">Une journée type</a><a href="#roles">Pour qui ?</a><a href="#pourquoi">Pourquoi ?</a></nav>
+  <a class="cta" href="#connexion">Se connecter</a>
+</header>
+
+<main id="haut">
+  <section class="hero">
+    <div>
+      <span class="hand">Bienvenue à l'ENSA Khouribga</span>
+      <h1>Trouvez la salle de <span class="swap" id="swap">votre rattrapage</span>, sans courir après personne.</h1>
+      <p class="lead">SmartCampus réunit enseignants, étudiants et administration autour d'une même carte du campus : on voit ce qui est libre, on explique sa demande, et chacun est prévenu de la réponse.</p>
+      <ul class="ticks">
+        <li>Une carte réelle du campus, salle par salle</li>
+        <li>Une demande justifiée, examinée par ordre de priorité</li>
+        <li>Les étudiants prévenus automatiquement d'un rattrapage</li>
+      </ul>
+      <div class="live" aria-live="polite">
+        <div><b id="nLibres">—</b><span><i class="pulse"></i>salles libres en ce moment</span></div>
+        <div><b id="nSalles">—</b><span>salles dans <span id="nBat">—</span> bâtiments</span></div>
+        <div><b id="nTraitees">—</b><span>demandes déjà traitées</span></div>
+        <div><b id="nAttente">—</b><span>en attente de réponse</span></div>
+      </div>
+      <div class="bar" title="Part des salles libres en ce moment"><i id="barre"></i></div>
+    </div>
+
+    <aside class="login" id="connexion">
+      <span class="hand note">c'est par ici&nbsp;!</span>
+      <h2>Content de vous revoir</h2>
+      <p class="sub">Connectez-vous avec votre compte de l'école.</p>
+      <div class="already" id="already"></div>
+      <form id="f" novalidate>
+        <label>Adresse e-mail<input type="email" id="email" required autocomplete="username" placeholder="prenom.nom@ensa.ma"></label>
+        <label class="pw">Mot de passe<input type="password" id="password" required autocomplete="current-password"><button type="button" id="voir">afficher</button></label>
+        <div class="err" id="err" role="alert"></div>
+        <button class="btn" id="go">Se connecter</button>
+      </form>
+      <div class="demo">Comptes de démonstration (cliquez pour remplir)
+        <div>
+          <button type="button" class="chipbtn" data-e="prof@ensa.ma" data-p="prof123">Pr. Karoum</button>
+          <button type="button" class="chipbtn" data-e="hajar.ziani@etu.ensa.ma" data-p="etu123">Étudiante MGSI3</button>
+          <button type="button" class="chipbtn" data-e="admin@ensa.ma" data-p="admin123">Administration</button>
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <section class="s alt" id="journee">
+    <div class="reveal"><span class="hand">une journée avec SmartCampus</span>
+      <h2>Mardi, 10h30. Bouchra doit s'absenter. Voilà ce qui se passe.</h2></div>
+    <div class="story">
+      <div class="steps">
+        <div class="step reveal"><span class="n">1</span><div><h3>Elle ouvre la carte</h3><p>Pour la date voulue, les salles libres apparaissent en vert, les occupées en rouge, celles qui ont déjà des demandes en orange.</p></div></div>
+        <div class="step reveal"><span class="n">2</span><div><h3>Elle explique sa demande</h3><p>Matière, groupe, justification, urgence : l'administration comprend tout de suite pourquoi ce créneau compte.</p></div></div>
+        <div class="step reveal"><span class="n">3</span><div><h3>L'administration tranche</h3><p>Les demandes arrivent triées par priorité, avec les conflits signalés. Plus de messages perdus entre deux boîtes mail.</p></div></div>
+        <div class="step reveal"><span class="n">4</span><div><h3>Tout le monde est prévenu</h3><p>Bouchra reçoit la décision, et ses étudiants de MGSI3 la date, l'heure et la salle du rattrapage.</p></div></div>
+      </div>
+      <div class="minimap reveal">
+        <svg id="mini" viewBox="0 0 380 250" role="img" aria-label="Plan schématique du campus avec des salles libres, en attente ou occupées"></svg>
+        <div class="cap"><span><i style="background:#5a9a45"></i>libre</span><span><i style="background:#e0a030"></i>en attente</span><span><i style="background:#c4452e"></i>occupée</span><span>· plan schématique, la vraie carte est dans l'application</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s" id="roles">
+    <div class="reveal"><span class="hand">une plateforme, trois façons de s'en servir</span>
+      <h2>Chacun y trouve ce qui lui fait gagner du temps.</h2></div>
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-r="ens" role="tab">Enseignants</button>
+      <button class="tab" data-r="etu" role="tab">Étudiants</button>
+      <button class="tab" data-r="adm" role="tab">Administration</button>
+    </div>
+    <div class="role" id="role"></div>
+  </section>
+
+  <section class="s alt" id="pourquoi">
+    <div class="reveal"><span class="hand">ce que ça change au quotidien</span>
+      <h2>On remplace les petites frictions par un seul endroit.</h2></div>
+    <div class="why">
+      <div class="reveal"><s>messages dispersés</s><b>Une demande, un suivi</b><p>Chaque demande a un statut visible : envoyée, en examen, confirmée ou refusée avec son motif.</p></div>
+      <div class="reveal"><s>conflits découverts le jour J</s><b>Les conflits se voient avant</b><p>Les salles prises par un cours ou une réservation confirmée sont signalées dès le choix du créneau.</p></div>
+      <div class="reveal"><s>« personne ne m'a prévenu »</s><b>L'information arrive à tous</b><p>Décision pour l'enseignant, annonce pour les étudiants, nouvelle demande pour l'administration.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div><b>SmartCampus</b> · École Nationale des Sciences Appliquées de Khouribga<br>Université Sultan Moulay Slimane</div>
+  <div>Projet académique — module DevOps et transformation digitale, filière MGSI</div>
+</footer>
+
+<script>
+  const $ = s => document.querySelector(s);
+
+  /* ---- mots qui défilent ---- */
+  const mots = ['votre rattrapage', 'votre soutenance', 'votre atelier', 'votre réunion de club', 'votre séance de TP'];
+  let k = 0;
+  setInterval(() => {
+    const el = $('#swap');
+    el.classList.add('out');
+    setTimeout(() => { k = (k + 1) % mots.length; el.textContent = mots[k]; el.classList.remove('out'); }, 350);
+  }, 2800);
+
+  /* ---- chiffres en direct ---- */
+  function compte(el, cible) {
+    const t0 = performance.now(), d = 1100;
+    (function pas(t) {
+      const p = Math.min((t - t0) / d, 1);
+      el.textContent = Math.round(cible * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) requestAnimationFrame(pas);
+    })(t0);
+  }
+  let ratioLibres = 0.55;
+  fetch('/api/public/apercu').then(r => r.ok ? r.json() : Promise.reject()).then(a => {
+    compte($('#nLibres'), a.sallesLibres); compte($('#nSalles'), a.salles); compte($('#nTraitees'), a.reservationsTraitees);
+    compte($('#nAttente'), a.enAttente); $('#nBat').textContent = a.batiments;
+    const total = a.sallesLibres + a.sallesOccupees;
+    ratioLibres = total ? a.sallesLibres / total : 0.55;
+    $('#barre').style.width = Math.round(ratioLibres * 100) + '%';
+    dessinerCarte();
+  }).catch(() => {
+    ['#nLibres', '#nSalles', '#nTraitees', '#nAttente', '#nBat'].forEach(s => $(s).textContent = '—');
+    dessinerCarte();
+  });
+
+  /* ---- plan schématique animé ---- */
+  const COULEURS = { L: '#5a9a45', A: '#e0a030', O: '#c4452e' };
+  let salles = [];
+  function etatAleatoire() {
+    const x = Math.random();
+    return x < ratioLibres * 0.9 ? 'L' : x < ratioLibres * 0.9 + 0.1 ? 'A' : 'O';
+  }
+  function dessinerCarte() {
+    if (salles.length) return;
+    const blocs = [[14, 14, 'A'], [200, 14, 'B'], [14, 134, 'C'], [200, 134, 'D']];
+    let svg = '<rect x="2" y="2" width="376" height="246" rx="6" fill="#efe6d3"/>';
+    blocs.forEach(([x, y, nom]) => {
+      svg += `<rect x="${x}" y="${y}" width="166" height="100" rx="5" fill="#fffdf8" stroke="#cbbd9c"/>`;
+      svg += `<text x="${x + 8}" y="${y + 14}" font-family="Georgia,serif" font-size="11" fill="#6f6a5d">Département ${nom}</text>`;
+      for (let i = 0; i < 8; i++) {
+        const cx = x + 8 + (i % 4) * 39, cy = y + 24 + Math.floor(i / 4) * 36;
+        const e = etatAleatoire();
+        salles.push({ id: `s${nom}${i}`, e });
+        svg += `<rect class="r" id="s${nom}${i}" x="${cx}" y="${cy}" width="35" height="31" rx="3" fill="${COULEURS[e]}"/>`;
+      }
+    });
+    $('#mini').innerHTML = svg;
+    setInterval(() => {
+      const s = salles[Math.floor(Math.random() * salles.length)];
+      s.e = etatAleatoire();
+      const el = document.getElementById(s.id);
+      if (el) el.setAttribute('fill', COULEURS[s.e]);
+    }, 1100);
+  }
+
+  /* ---- onglets ---- */
+  const ROLES = {
+    ens: { t: 'Pour les enseignants', l: ['Repérez une salle libre sur la carte réelle du campus', 'Justifiez votre demande, signalez l’urgence', 'Suivez la réponse de l’administration en temps réel', 'Prévenez vos étudiants en un clic, ou automatiquement'],
+           q: '« Mon rattrapage est réservé et mes étudiants sont au courant. »' },
+    etu: { t: 'Pour les étudiants', l: ['Recevez les rattrapages et changements de salle dès qu’ils sont confirmés', 'Retrouvez l’emploi du temps de votre groupe', 'Lisez les annonces de vos enseignants au même endroit', 'Plus besoin de chercher l’information dans dix groupes de messagerie'],
+           q: '« Je sais où je dois être, et quand. »' },
+    adm: { t: 'Pour l’administration', l: ['Toutes les demandes arrivent triées par priorité', 'Les conflits de salle sont signalés avant la décision', 'La justification et l’urgence sont sous les yeux', 'Chaque décision prévient automatiquement la personne concernée'],
+           q: '« Je décide vite, avec toutes les informations. »' }
+  };
+  function role(r) {
+    const d = ROLES[r];
+    $('#role').innerHTML = `<div><h3>${d.t}</h3><ul>${d.l.map(x => `<li>${x}</li>`).join('')}</ul></div><div class="quote">${d.q}</div>`;
+    document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.r === r));
+  }
+  document.querySelectorAll('.tab').forEach(b => b.onclick = () => role(b.dataset.r));
+  role('ens');
+
+  /* ---- apparition au défilement ---- */
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  /* ---- connexion ---- */
+  const destination = role => role === 'ADMIN' ? '/admin.html' : role === 'ETUDIANT' ? '/etudiant.html' : '/';
+  function erreur(msg) { const e = $('#err'); e.textContent = msg; e.classList.add('show'); $('#go').disabled = false; $('#go').textContent = 'Se connecter'; }
+
+  document.querySelectorAll('.chipbtn').forEach(b => b.onclick = () => { $('#email').value = b.dataset.e; $('#password').value = b.dataset.p; $('#err').classList.remove('show'); });
+  $('#voir').onclick = () => { const p = $('#password'); const cache = p.type === 'password'; p.type = cache ? 'text' : 'password'; $('#voir').textContent = cache ? 'masquer' : 'afficher'; };
+
+  $('#f').onsubmit = async e => {
+    e.preventDefault();
+    $('#err').classList.remove('show');
+    if (!$('#email').value.trim() || !$('#password').value) return erreur('Renseignez votre adresse e-mail et votre mot de passe.');
+    $('#go').disabled = true; $('#go').textContent = 'Connexion…';
+    try {
+      const res = await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ email: $('#email').value.trim(), password: $('#password').value }) });
+      if (res.status === 401) return erreur('Adresse e-mail ou mot de passe incorrect.');
+      if (!res.ok) return erreur('Le serveur a rencontré un problème (code ' + res.status + '). Réessayez dans un instant.');
+      const p = await (await fetch('/api/profil')).json();
+      location.href = destination(p.role);
+    } catch (err) {
+      erreur("Serveur injoignable : vérifiez que l'application est bien démarrée.");
+    }
+  };
+
+  /* ---- déjà connecté ? ---- */
+  fetch('/api/profil').then(r => r.ok ? r.json() : null).then(p => {
+    if (!p) return;
+    const a = $('#already');
+    a.innerHTML = `Vous êtes déjà connecté(e) : <b>${p.prenom} ${p.nom}</b>. <a href="${destination(p.role)}">Continuer →</a>`;
+    a.classList.add('show');
+  }).catch(() => {});
+</script>
+</body>
+</html>

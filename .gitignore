@@ -1,5 +1,15 @@
+<<<<<<< HEAD
 target/
 .idea/
 .vscode/
 *.iml
 .sf/
+=======
+.sf/
+target/
+data/
+target_old/
+*.log
+.idea/
+*.iml
+>>>>>>> origin/feature/prof-rattrapage
