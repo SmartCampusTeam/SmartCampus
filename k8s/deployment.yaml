@@ -1,0 +1,20 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: smartcampus-prof
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: smartcampus-prof
+  template:
+    metadata:
+      labels:
+        app: smartcampus-prof
+    spec:
+      containers:
+      - name: smartcampus-prof
+        image: smartcampus-prof:1.0
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8081

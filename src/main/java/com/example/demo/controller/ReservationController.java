@@ -25,6 +25,7 @@ public class ReservationController {
 
     @PostMapping("/reservations")
     public ResponseEntity<ReservationView> creer(Principal p, @Valid @RequestBody ReservationRequest req) {
+        System.out.println("Version 2.0");
         return ResponseEntity.status(HttpStatus.CREATED).body(service.creer(p.getName(), req));
     }
 
