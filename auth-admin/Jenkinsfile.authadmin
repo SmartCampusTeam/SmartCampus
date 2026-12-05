@@ -1,0 +1,24 @@
+pipeline {
+    agent any
+    options { disableConcurrentBuilds() }
+    stages {
+        stage('Backend - build et tests') {
+            steps {
+                sh 'sh mvnw -B clean package'
+            }
+            post { always { junit testResults: 'target/surefire-reports/*.xml', allowEmptyResults: true } }
+        }
+        stage('Frontend - build') {
+            steps {
+                dir('frontend') {
+                    sh 'node --version && npm --version'
+                    sh 'if [ -f package-lock.json ]; then npm ci; else npm install; fi'
+                    sh 'npm run build'
+                }
+            }
+        }
+    }
+    post {
+        success { archiveArtifacts artifacts: 'target/*.jar,frontend/dist/**', fingerprint: true }
+    }
+}
