@@ -5,7 +5,7 @@ import com.smartcampus.entity.Role;
 import com.smartcampus.repository.*;
 import com.smartcampus.entity.Room;
 import com.smartcampus.entity.Reservation;
-import com.smartcampus.dto.ReservationDtos.Status;
+import com.smartcampus.entity.StatutReservation;
 import java.time.*;
 
 import org.springframework.boot.CommandLineRunner;
@@ -56,9 +56,9 @@ public class DemoDataConfig {
                 LocalDate day = LocalDate.now(ZoneId.of("Africa/Casablanca")).plusDays(2);
                 AppUser teacher = repository.findByEmail("enseignant@smartcampus.local").orElseThrow();
                 AppUser student = repository.findByEmail("etudiant@smartcampus.local").orElseThrow();
-                reservations.save(new Reservation(teacher,a,day,LocalTime.of(9,0),LocalTime.of(11,0),20,"Rattrapage (demo)",Status.PENDING));
-                reservations.save(new Reservation(student,b,day,LocalTime.of(14,0),LocalTime.of(16,0),15,"Activite club (demo)",Status.PENDING));
-                reservations.save(new Reservation(teacher,c,day,LocalTime.of(10,0),LocalTime.of(12,0),50,"Formation (demo)",Status.APPROVED));
+                reservations.save(new Reservation(teacher,a,day,LocalTime.of(9,0),LocalTime.of(11,0),20,"Rattrapage (demo)",StatutReservation.EN_ATTENTE));
+                reservations.save(new Reservation(student,b,day,LocalTime.of(14,0),LocalTime.of(16,0),15,"Activite club (demo)",StatutReservation.EN_ATTENTE));
+                reservations.save(new Reservation(teacher,c,day,LocalTime.of(10,0),LocalTime.of(12,0),50,"Formation (demo)",StatutReservation.VALIDEE));
             }
         };
     }

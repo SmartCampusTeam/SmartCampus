@@ -8,6 +8,7 @@ pipeline {
 
     tools {
         maven 'Maven'
+        jdk 'JDK 21'
     }
 
     stages {
@@ -41,7 +42,7 @@ pipeline {
         success {
             echo 'Build termine avec succes !'
 
-            archiveArtifacts artifacts: 'target/*.jar',
+            archiveArtifacts artifacts: 'auth-admin/target/*.jar',
                              fingerprint: true
         }
 

@@ -9,5 +9,7 @@ public interface UserRepository
 
     Optional<AppUser> findByEmail(String email);
 
+    Optional<AppUser> findByEmailIgnoreCase(String email);
+
     boolean existsByEmail(String email);
 }

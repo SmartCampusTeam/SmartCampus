@@ -6,6 +6,7 @@ import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.core.annotation.Order;
 
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.ProviderManager;
@@ -19,8 +20,8 @@ import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
@@ -33,17 +34,17 @@ public class SecurityConfig {
 
     @Bean
     public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
+        return PasswordEncoderFactories.createDelegatingPasswordEncoder();
     }
 
     @Bean
     public UserDetailsService userDetailsService(
             UserRepository repository) {
 
-        return email -> repository.findByEmail(email)
+        return email -> repository.findByEmailIgnoreCase(email)
             .map(user -> User
                 .withUsername(user.getEmail())
-                .password(user.getPasswordHash())
+                .password(asDelegatingPassword(user.getPasswordHash()))
                 .roles(user.getRole().name())
                 .disabled(!user.isActive())
                 .build()
@@ -53,6 +54,15 @@ public class SecurityConfig {
                     "Utilisateur introuvable"
                 )
             );
+    }
+
+    private static String asDelegatingPassword(String encodedPassword) {
+        if (encodedPassword.startsWith("$2a$")
+                || encodedPassword.startsWith("$2b$")
+                || encodedPassword.startsWith("$2y$")) {
+            return "{bcrypt}" + encodedPassword;
+        }
+        return encodedPassword;
     }
 
     @Bean
@@ -88,12 +98,14 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(
+    @Order(1)
+    public SecurityFilterChain apiSecurityFilterChain(
             HttpSecurity http,
             JwtAuthenticationConverter converter)
             throws Exception {
 
         http
+            .securityMatcher("/api/**")
             .csrf(csrf -> csrf.disable())
 
             .sessionManagement(session ->
@@ -109,6 +121,11 @@ public class SecurityConfig {
                     HttpMethod.POST,
                     "/api/auth/login"
                 ).permitAll()
+
+                .requestMatchers(
+                    HttpMethod.POST,
+                    "/api/auth/student-sso-ticket"
+                ).hasAnyRole("ETUDIANT", "ETUDIANT_RESPONSABLE")
 
                 .requestMatchers("/api/admin/**")
                     .hasRole("ADMIN")
@@ -129,6 +146,29 @@ public class SecurityConfig {
                 oauth.jwt(jwt ->
                     jwt.jwtAuthenticationConverter(converter)
                 )
+            );
+
+        return http.build();
+    }
+
+    @Bean
+    @Order(2)
+    public SecurityFilterChain webSecurityFilterChain(HttpSecurity http)
+            throws Exception {
+        http
+            .authorizeHttpRequests(auth -> auth
+                .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                .requestMatchers("/login", "/css/**", "/js/**").permitAll()
+                .requestMatchers("/etudiant/**")
+                    .hasAnyRole("ETUDIANT", "ETUDIANT_RESPONSABLE")
+                .anyRequest().permitAll()
+            )
+            .formLogin(form -> form
+                .defaultSuccessUrl("/etudiant/dashboard", true)
+                .permitAll()
+            )
+            .logout(logout -> logout
+                .logoutSuccessUrl("/login?logout")
             );
 
         return http.build();
