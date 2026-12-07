@@ -4,77 +4,136 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Espace étudiant</title>
+    <title>Tableau de bord étudiant | SmartCampus</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
 
-<header class="topbar">
-    <div class="brand">Espace étudiant</div>
-    <form th:action="@{/logout}" method="post">
-        <button type="submit" class="btn btn-light">Déconnexion</button>
-    </form>
-</header>
-
-<main class="container">
-
-    <section class="hero">
-        <div>
-            <h1>Bonjour <span th:text="${etudiant.prenom}">Amine</span></h1>
-            <p>
-                Chef de club —
-                <span th:text="${etudiant.email}">amine@ecole.ma</span>
-            </p>
-        </div>
-
-        <a class="btn btn-primary" th:href="@{/etudiant/reservations/nouvelle}">
-            + Réserver une salle
+<div class="dashboard-shell">
+    <aside class="sidebar">
+        <a class="brand" th:href="@{/etudiant/dashboard}" aria-label="SmartCampus, tableau de bord">
+            <span class="brand-mark" aria-hidden="true">SC</span>
+            <span class="brand-copy">
+                <strong>Smart<span>Campus</span></strong>
+                <small>ENSA KHOURIBGA</small>
+            </span>
         </a>
-    </section>
 
-    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+        <p class="sidebar-label">ESPACE ÉTUDIANT</p>
 
-    <section class="card">
-        <h2>Mes demandes de réservation</h2>
+        <nav class="side-nav" aria-label="Navigation principale">
+            <a class="nav-link selected" th:href="@{/etudiant/dashboard}" aria-current="page">
+                <span class="nav-mark" aria-hidden="true"></span>
+                Vue d’ensemble
+            </a>
+            <a class="nav-link" th:href="@{/etudiant/reservations/nouvelle}">
+                <span class="nav-mark" aria-hidden="true"></span>
+                Réserver une salle
+            </a>
+        </nav>
 
-        <table>
-            <thead>
-            <tr>
-                <th>Salle</th>
-                <th>Date</th>
-                <th>Créneau</th>
-                <th>Raison</th>
-                <th>Participants</th>
-                <th>Statut</th>
-            </tr>
-            </thead>
+        <div class="sidebar-bottom">
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="logout-button">Déconnexion</button>
+            </form>
+        </div>
+    </aside>
 
-            <tbody>
-            <tr th:each="r : ${reservations}">
-                <td th:text="${r.salle.nom}">Salle A101</td>
-                <td th:text="${r.dateReservation}">2026-12-01</td>
-                <td th:text="${r.heureDebut + ' - ' + r.heureFin}">14:00 - 16:00</td>
-                <td th:text="${r.raison}">Réunion du club</td>
-                <td th:text="${r.nombreParticipants}">15</td>
-                <td>
-                    <span class="badge"
-                          th:classappend="${'badge-' + #strings.toLowerCase(r.statut.name())}"
-                          th:text="${r.statut}">
-                        EN_ATTENTE
-                    </span>
-                </td>
-            </tr>
+    <div class="main-area">
+        <header class="dashboard-topbar">
+            <div class="breadcrumb">
+                <span>SmartCampus</span>
+                <span aria-hidden="true">/</span>
+                <strong>Mon espace</strong>
+            </div>
+            <div class="account">
+                <span class="account-avatar" aria-hidden="true">ET</span>
+                <div class="account-info">
+                    <strong th:text="${utilisateur.prenom}">Étudiant</strong>
+                    <small th:text="${utilisateur.email}">etudiant@ecole.ma</small>
+                </div>
+            </div>
+        </header>
 
-            <tr th:if="${#lists.isEmpty(reservations)}">
-                <td colspan="6" class="empty">
-                    Aucune demande de réservation pour le moment.
-                </td>
-            </tr>
-            </tbody>
-        </table>
-    </section>
+        <main class="dashboard-content">
+            <section class="page-head">
+                <div>
+                    <p class="eyebrow">SMARTCAMPUS / PORTAIL</p>
+                    <h1>Tableau de bord</h1>
+                    <p>Consultez vos demandes et suivez leur statut.</p>
+                </div>
+                <a class="btn btn-primary" th:href="@{/etudiant/reservations/nouvelle}">
+                    + Réserver une salle
+                </a>
+            </section>
 
-</main>
+            <section class="hero">
+                <div class="hero-content">
+                    <span class="hero-label">ESPACE ÉTUDIANT</span>
+                    <h2>Bonjour <span th:text="${utilisateur.prenom}">Étudiant</span>.</h2>
+                    <p>
+                        <span th:text="${utilisateur.role == 'ETUDIANT_RESPONSABLE' ? 'Étudiant responsable' : 'Étudiant'}">Étudiant</span>
+                        <span aria-hidden="true"> · </span>
+                        <span th:text="${utilisateur.email}">etudiant@ecole.ma</span>
+                    </p>
+                </div>
+            </section>
 
+            <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+            <section class="card" id="reservations">
+                <div class="card-head">
+                    <div>
+                        <h2>Mes demandes de réservation</h2>
+                        <p>Historique et statut de vos demandes.</p>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Salle</th>
+                            <th>Date</th>
+                            <th>Créneau</th>
+                            <th>Raison</th>
+                            <th>Participants</th>
+                            <th>Statut</th>
+                        </tr>
+                        </thead>
+
+                        <tbody>
+                        <tr th:each="r : ${reservations}">
+                            <td th:text="${r.salle.nom}">Salle A101</td>
+                            <td th:text="${r.dateReservation}">2026-12-01</td>
+                            <td th:text="${r.heureDebut + ' - ' + r.heureFin}">14:00 - 16:00</td>
+                            <td th:text="${r.raison}">Réunion du club</td>
+                            <td th:text="${r.nombreParticipants}">15</td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${'badge-' + #strings.toLowerCase(r.statut.name())}"
+                                      th:text="${r.statut}">
+                                    EN_ATTENTE
+                                </span>
+                            </td>
+                        </tr>
+
+                        <tr th:if="${#lists.isEmpty(reservations)}">
+                            <td colspan="6" class="empty">
+                                Aucune demande de réservation pour le moment.
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <footer class="workspace-footer">
+                <span>SmartCampus · ENSA Khouribga</span>
+                <span>Projet académique</span>
+            </footer>
+        </main>
+    </div>
+</div>
 </body>
 </html>

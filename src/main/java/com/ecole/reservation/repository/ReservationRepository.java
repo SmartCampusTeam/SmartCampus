@@ -10,7 +10,7 @@ import java.util.List;
 
 public interface ReservationRepository extends JpaRepository<Reservation, Long> {
 
-    List<Reservation> findByEtudiantEmailOrderByDateCreationDesc(String email);
+    List<Reservation> findByUtilisateurEmailOrderByDateCreationDesc(String email);
 
     boolean existsBySalleIdAndDateReservationAndStatutNotAndHeureDebutLessThanAndHeureFinGreaterThan(
             Long salleId,
