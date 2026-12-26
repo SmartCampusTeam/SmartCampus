@@ -32,6 +32,7 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
             from Reservation r
             where r.room.id = :room
               and r.date = :day
+              and r.status <> :cancelled
               and r.status <> :rejected
               and (:excludeId is null or r.id <> :excludeId)
               and r.startTime < :end
@@ -41,6 +42,7 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
             @Param("room") Long room,
             @Param("day") LocalDate day,
             @Param("rejected") StatutReservation rejected,
+            @Param("cancelled") StatutReservation cancelled,
             @Param("excludeId") Long excludeId,
             @Param("start") LocalTime start,
             @Param("end") LocalTime end);

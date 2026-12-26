@@ -73,6 +73,7 @@ public class StudentReservationService {
                 room.getId(),
                 form.getDateReservation(),
                 StatutReservation.REFUSEE,
+                StatutReservation.ANNULEE,
                 null,
                 form.getHeureDebut(),
                 form.getHeureFin()) > 0) {

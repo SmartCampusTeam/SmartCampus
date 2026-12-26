@@ -127,6 +127,11 @@ public class SecurityConfig {
                     "/api/auth/student-sso-ticket"
                 ).hasAnyRole("ETUDIANT", "ETUDIANT_RESPONSABLE")
 
+                .requestMatchers(
+    HttpMethod.POST,
+    "/api/auth/professor-sso-ticket"
+).hasRole("ENSEIGNANT")
+
                 .requestMatchers("/api/admin/**")
                     .hasRole("ADMIN")
 

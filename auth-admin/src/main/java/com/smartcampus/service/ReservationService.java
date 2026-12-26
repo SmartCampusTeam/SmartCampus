@@ -70,6 +70,7 @@ public class ReservationService {
                 room.getId(),
                 day,
                 StatutReservation.REFUSEE,
+                StatutReservation.ANNULEE,
                 excludedReservationId,
                 start,
                 end) > 0) {
@@ -164,7 +165,9 @@ public class ReservationService {
                 reservations.count(),
                 reservations.countByStatus(StatutReservation.EN_ATTENTE),
                 reservations.countByStatus(StatutReservation.VALIDEE),
-                reservations.countByStatus(StatutReservation.REFUSEE));
+                reservations.countByStatus(StatutReservation.REFUSEE),
+                reservations.countByStatus(StatutReservation.ANNULEE)
+            );
     }
 
     private ReservationResponse response(Reservation reservation) {
@@ -185,6 +188,7 @@ public class ReservationService {
             case EN_ATTENTE -> Status.PENDING;
             case VALIDEE -> Status.APPROVED;
             case REFUSEE -> Status.REJECTED;
+            case ANNULEE -> Status.CANCELLED;
         };
     }
 
@@ -193,6 +197,8 @@ public class ReservationService {
             case PENDING -> StatutReservation.EN_ATTENTE;
             case APPROVED -> StatutReservation.VALIDEE;
             case REJECTED -> StatutReservation.REFUSEE;
+            case CANCELLED -> StatutReservation.ANNULEE;
+            
         };
     }
 }

@@ -4,7 +4,7 @@ import logo from './assets/ensa-khouribga.png';
 import './style.css';
 
 const roles = {ADMIN:'Administrateur', ENSEIGNANT:'Enseignant', ETUDIANT:'Étudiant', ETUDIANT_RESPONSABLE:'Étudiant responsable'};
-const labels = {PENDING:'En attente', APPROVED:'Acceptée', REJECTED:'Refusée'};
+const labels = {PENDING:'En attente', APPROVED:'Acceptée', REJECTED:'Refusée',CANCELLED: 'Annulée'};
 const emptyUser = {fullName:'', email:'', password:'', role:'ENSEIGNANT'};
 const icons={grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',users:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M22 21v-2a4 4 0 0 0-3-3.9 M16 3.1a4 4 0 0 1 0 7.8',calendar:'M3 5h18v16H3z M16 3v4 M8 3v4 M3 10h18',clock:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20 M12 6v6l4 2',check:'M5 12l4 4L19 6',close:'M6 6l12 12 M18 6L6 18',arrow:'M4 12h15 M13 6l6 6-6 6',chevron:'M9 18l6-6-6-6',refresh:'M20 7v5h-5 M20 12a8 8 0 1 0-2 6',logout:'M10 17l5-5-5-5 M15 12H3 M14 4h7v16h-7',shield:'M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z M9 12l2 2 4-4',eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6',eyeoff:'M3 3l18 18 M10 5c1-.2 1.5-.2 2-.2 6 0 10 7 10 7a18 18 0 0 1-3 4 M6 6a18 18 0 0 0-4 6s4 7 10 7c1.5 0 3-.4 4-1',search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16 M17 17l5 5',plus:'M12 5v14 M5 12h14',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M4 21v-2a7 7 0 0 1 7-7h2a7 7 0 0 1 7 7v2',info:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20 M12 11v6 M12 7h.01',building:'M3 21h18 M5 21V8l7-5 7 5v13 M9 21v-6h6v6 M9 10h.01 M15 10h.01',mail:'M3 5h18v14H3z M3 6l9 7 9-7',lock:'M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4'};
 function Icon({name,size=20,...props}){return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}><path d={icons[name]||icons.info}/></svg>}
@@ -21,8 +21,78 @@ function CampusArt(){return <svg className="campus-art" viewBox="0 0 540 260" fi
 function Password({value,onChange,autoComplete='current-password',minLength,maxLength}){const [visible,setVisible]=useState(false);return <div className="password-field"><Icon name="lock" size={18}/><input type={visible?'text':'password'} required value={value} onChange={onChange} placeholder="Votre mot de passe" autoComplete={autoComplete} minLength={minLength} maxLength={maxLength}/><button type="button" className="icon-button" aria-label={visible?'Masquer le mot de passe':'Afficher le mot de passe'} aria-pressed={visible} onClick={()=>setVisible(v=>!v)}><Icon name={visible?'eyeoff':'eye'} size={19}/></button></div>}
 function Login({onLogin,notice}){
  const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
- async function submit(e){e.preventDefault();setBusy(true);setError('');try{const result=await api('/auth/login',{method:'POST',body:{email,password}});if(!result.token||!roles[result.role])throw new Error('Réponse de connexion inattendue.');if(result.role==='ETUDIANT'||result.role==='ETUDIANT_RESPONSABLE'){const handoff=await api('/auth/student-sso-ticket',{token:result.token,method:'POST'});if(!handoff.ticket||!handoff.targetUrl)throw new Error('Transfert étudiant indisponible.');const form=document.createElement('form');form.method='POST';form.action=handoff.targetUrl;const ticket=document.createElement('input');ticket.type='hidden';ticket.name='ticket';ticket.value=handoff.ticket;form.appendChild(ticket);document.body.appendChild(form);form.submit();return;}onLogin(result);}catch(err){setError(err.message);}finally{setBusy(false);}}
- return <main className="login-layout"><section className="login-story"><div className="story-brand"><Brand/></div><div className="story-content"><div className="story-kicker"><span/> PORTAIL NUMÉRIQUE DE L’ÉCOLE</div><h1>Un campus.<br/>Des espaces.<br/><em>Une seule plateforme.</em></h1><p>Gérer les accès et les espaces de l’ENSA Khouribga avec simplicité.</p><CampusArt/><div className="story-features"><span><Icon name="shield"/>Accès sécurisé</span><span><Icon name="calendar"/>Réservations</span><span><Icon name="users"/>Gestion des comptes</span></div></div><footer>Projet académique · SmartCampus <span>ENSA Khouribga</span></footer></section><section className="login-panel"><div className="login-top"><span><Icon name="shield" size={16}/> Portail de démonstration</span></div><form className="login-card" onSubmit={submit}><div className="mobile-brand"><Brand/></div><div className="login-icon"><Icon name="lock" size={26}/></div><p className="eyebrow">VOTRE ESPACE PERSONNEL</p><h2>Bienvenue.</h2><p className="muted login-sub">Connectez-vous pour accéder à votre espace SmartCampus.</p>{(error||notice)&&<div className="alert" role="alert"><Icon name="info"/>{error||notice}</div>}<label>Adresse e-mail<div className="input-icon"><Icon name="mail" size={18}/><input type="email" required autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} placeholder="nom@smartcampus.local"/></div></label><label>Mot de passe<Password value={password} onChange={e=>setPassword(e.target.value)}/></label><button className="primary login-submit" disabled={busy}>{busy?'Connexion en cours…':'Se connecter'}<Icon name="arrow"/></button><div className="login-note"><Icon name="shield" size={19}/><span>Votre espace est automatiquement déterminé selon votre rôle.</span></div></form><div className="login-footer">École Nationale des Sciences Appliquées · Khouribga</div></section></main>
+async function submit(e) {
+  e.preventDefault();
+  setBusy(true);
+  setError('');
+
+  try {
+    const result = await api('/auth/login', {
+      method: 'POST',
+      body: { email, password }
+    });
+
+    if (!result.token || !roles[result.role]) {
+      throw new Error('Réponse de connexion inattendue.');
+    }
+
+    if (result.role === 'ETUDIANT' || result.role === 'ETUDIANT_RESPONSABLE') {
+      const handoff = await api('/auth/student-sso-ticket', {
+        token: result.token,
+        method: 'POST'
+      });
+
+      if (!handoff.ticket || !handoff.targetUrl) {
+        throw new Error('Transfert étudiant indisponible.');
+      }
+
+      const form = document.createElement('form');
+      form.method = 'POST';
+      form.action = handoff.targetUrl;
+
+      const ticket = document.createElement('input');
+      ticket.type = 'hidden';
+      ticket.name = 'ticket';
+      ticket.value = handoff.ticket;
+
+      form.appendChild(ticket);
+      document.body.appendChild(form);
+      form.submit();
+      return;
+    }
+
+    if (result.role === 'ENSEIGNANT') {
+      const handoff = await api('/auth/professor-sso-ticket', {
+        token: result.token,
+        method: 'POST'
+      });
+
+      if (!handoff.ticket || !handoff.targetUrl) {
+        throw new Error('Transfert vers le portail professeur indisponible.');
+      }
+
+      const form = document.createElement('form');
+      form.method = 'POST';
+      form.action = handoff.targetUrl;
+
+      const ticket = document.createElement('input');
+      ticket.type = 'hidden';
+      ticket.name = 'ticket';
+      ticket.value = handoff.ticket;
+
+      form.appendChild(ticket);
+      document.body.appendChild(form);
+      form.submit();
+      return;
+    }
+
+    onLogin(result);
+  } catch (err) {
+    setError(err.message);
+  } finally {
+    setBusy(false);
+  }
+} return <main className="login-layout"><section className="login-story"><div className="story-brand"><Brand/></div><div className="story-content"><div className="story-kicker"><span/> PORTAIL NUMÉRIQUE DE L’ÉCOLE</div><h1>Un campus.<br/>Des espaces.<br/><em>Une seule plateforme.</em></h1><p>Gérer les accès et les espaces de l’ENSA Khouribga avec simplicité.</p><CampusArt/><div className="story-features"><span><Icon name="shield"/>Accès sécurisé</span><span><Icon name="calendar"/>Réservations</span><span><Icon name="users"/>Gestion des comptes</span></div></div><footer>Projet académique · SmartCampus <span>ENSA Khouribga</span></footer></section><section className="login-panel"><div className="login-top"><span><Icon name="shield" size={16}/> Portail de démonstration</span></div><form className="login-card" onSubmit={submit}><div className="mobile-brand"><Brand/></div><div className="login-icon"><Icon name="lock" size={26}/></div><p className="eyebrow">VOTRE ESPACE PERSONNEL</p><h2>Bienvenue.</h2><p className="muted login-sub">Connectez-vous pour accéder à votre espace SmartCampus.</p>{(error||notice)&&<div className="alert" role="alert"><Icon name="info"/>{error||notice}</div>}<label>Adresse e-mail<div className="input-icon"><Icon name="mail" size={18}/><input type="email" required autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} placeholder="nom@smartcampus.local"/></div></label><label>Mot de passe<Password value={password} onChange={e=>setPassword(e.target.value)}/></label><button className="primary login-submit" disabled={busy}>{busy?'Connexion en cours…':'Se connecter'}<Icon name="arrow"/></button><div className="login-note"><Icon name="shield" size={19}/><span>Votre espace est automatiquement déterminé selon votre rôle.</span></div></form><div className="login-footer">École Nationale des Sciences Appliquées · Khouribga</div></section></main>
 }
 const tabs=[['dashboard','Vue d’ensemble','grid'],['users','Utilisateurs','users'],['reservations','Réservations','calendar']];
 function Account({session,onLogout}){return <div className="account"><span className="avatar">{initials(session.fullName)}</span><div className="account-name"><strong>{session.fullName}</strong><small>{roles[session.role]}</small></div><button className="icon-button logout" onClick={onLogout} title="Déconnexion" aria-label="Se déconnecter"><Icon name="logout"/></button></div>}
@@ -48,9 +118,9 @@ function Admin({session,onExpired,onLogout}){
  const match=(...values)=>values.join(' ').toLocaleLowerCase('fr').includes(query.trim().toLocaleLowerCase('fr'));
  const filteredUsers=users.filter(u=>match(u.fullName,u.email,roles[u.role])&&(roleFilter==='ALL'||u.role===roleFilter)&&(statusFilter==='ALL'||u.active===(statusFilter==='ACTIVE')));
  const filteredReservations=reservations.filter(r=>match(r.room,r.requester,r.date)&&(filter==='ALL'||r.status===filter));
- const stats=[['Utilisateurs',dashboard?.totalUsers,'users','blue'],['Réservations',dashboard?.totalReservations,'calendar','blue'],['En attente',dashboard?.pending,'clock','amber'],['Acceptées',dashboard?.approved,'check','green'],['Refusées',dashboard?.rejected,'close','red']];
+ const stats=[['Utilisateurs',dashboard?.totalUsers,'users','blue'],['Réservations',dashboard?.totalReservations,'calendar','blue'],['En attente',dashboard?.pending,'clock','amber'],['Acceptées',dashboard?.approved,'check','green'],['Refusées',dashboard?.rejected,'close','red'],['Annulées', dashboard?.cancelled, 'close', 'blue']];
  return <Shell session={session} onLogout={onLogout} tab={tab} onTab={switchTab}><PageHead title={{dashboard:'Tableau de bord',users:'Gestion des utilisateurs',reservations:'Demandes de réservation'}[tab]} description={{dashboard:'Pilotez les accès et les demandes de votre établissement.',users:'Créez et gérez les comptes de votre établissement.',reservations:'Consultez et traitez les demandes de réservation.'}[tab]}><button className="secondary" disabled={busy} onClick={()=>action(async()=>{},'Données actualisées.')}><Icon name="refresh" size={17}/>{busy?'Chargement…':'Actualiser'}</button>{tab==='users'&&<button className="primary" disabled={busy} onClick={()=>{setError('');setNotice('');setForm(emptyUser);setCreating(true);}}><Icon name="plus" size={18}/>Nouveau compte</button>}{tab==='reservations'&&<button className="primary" disabled={busy} onClick={openBooking}><Icon name="plus" size={18}/>Nouvelle réservation</button>}</PageHead>{error&&<div className="alert" role="alert"><Icon name="info"/>{error}<button className="icon-button" onClick={()=>setError('')} aria-label="Fermer le message"><Icon name="close" size={16}/></button></div>}{notice&&<div className="notice" role="status"><Icon name="check"/>{notice}<button className="icon-button" onClick={()=>setNotice('')} aria-label="Fermer le message"><Icon name="close" size={16}/></button></div>}
- {tab==='dashboard'&&<><section className="welcome"><div><span className="welcome-label">ESPACE ADMINISTRATEUR</span><h2>Bienvenue, {session.fullName}.</h2><p>Retrouvez ici les informations essentielles de votre campus.</p></div><div className="welcome-art"><CampusArt/></div></section><div className="stats">{stats.map(([label,value,icon,tone])=><div className="stat" key={label}><span className={`stat-icon ${tone}`}><Icon name={icon}/></span><strong>{value??'—'}</strong><span>{label}</span></div>)}</div><section className="panel distribution"><div><p className="eyebrow">SUIVI DES DEMANDES</p><h2>Répartition des réservations</h2><p className="muted small">État des demandes enregistrées.</p></div><div className="distribution-data"><div className="stacked" aria-label="Répartition des demandes">{dashboard?.totalReservations>0?['pending','approved','rejected'].map((s,i)=><span key={s} className={['amber','green','red'][i]} style={{flex:dashboard[s]}}/>):<span className="neutral" style={{flex:1}}/>}</div><div className="legend">{['pending','approved','rejected'].map((s,i)=><span key={s}><i className={['amber','green','red'][i]}/>{['En attente','Acceptées','Refusées'][i]} <b>{dashboard?.[s]??'—'}</b></span>)}</div></div></section><section className="panel"><div className="panel-head"><div><h2>Demandes en attente</h2><p className="muted small">Réservations nécessitant une décision.</p></div><button className="text-button" onClick={()=>switchTab('reservations')}>Toutes les demandes <Icon name="arrow" size={16}/></button></div><ReservationTable rows={reservations.filter(r=>r.status==='PENDING')} busy={busy} onDecision={decide}/></section></>}
+ {tab==='dashboard'&&<><section className="welcome"><div><span className="welcome-label">ESPACE ADMINISTRATEUR</span><h2>Bienvenue, {session.fullName}.</h2><p>Retrouvez ici les informations essentielles de votre campus.</p></div><div className="welcome-art"><CampusArt/></div></section><div className="stats">{stats.map(([label,value,icon,tone])=><div className="stat" key={label}><span className={`stat-icon ${tone}`}><Icon name={icon}/></span><strong>{value??'—'}</strong><span>{label}</span></div>)}</div><section className="panel distribution"><div><p className="eyebrow">SUIVI DES DEMANDES</p><h2>Répartition des réservations</h2><p className="muted small">État des demandes enregistrées.</p></div><div className="distribution-data"><div className="stacked" aria-label="Répartition des demandes">{dashboard?.totalReservations>0?['pending','approved','rejected','cancelled'].map((s,i)=><span key={s} className={['amber','green','red','neutral'][i]} style={{flex:dashboard[s]}}/>):<span className="neutral" style={{flex:1}}/>}</div><div className="legend">{['pending','approved','rejected'].map((s,i)=><span key={s}><i className={['amber','green','red'][i]}/>{['En attente','Acceptées','Refusées','Annulées'][i]} <b>{dashboard?.[s]??'—'}</b></span>)}</div></div></section><section className="panel"><div className="panel-head"><div><h2>Demandes en attente</h2><p className="muted small">Réservations nécessitant une décision.</p></div><button className="text-button" onClick={()=>switchTab('reservations')}>Toutes les demandes <Icon name="arrow" size={16}/></button></div><ReservationTable rows={reservations.filter(r=>r.status==='PENDING')} busy={busy} onDecision={decide}/></section></>}
  {tab==='users'&&<section className="panel"><div className="panel-head"><div><h2>Liste des utilisateurs</h2><p className="muted small">{filteredUsers.length} compte(s) affiché(s)</p></div></div><div className="filters"><div className="input-icon search"><Icon name="search" size={18}/><input aria-label="Rechercher un utilisateur" placeholder="Rechercher un nom, un e-mail…" value={query} onChange={e=>setQuery(e.target.value)}/></div><select aria-label="Filtrer par rôle" value={roleFilter} onChange={e=>setRoleFilter(e.target.value)}><option value="ALL">Tous les rôles</option>{Object.entries(roles).map(([r,l])=><option key={r} value={r}>{l}</option>)}</select><select aria-label="Filtrer par état" value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}><option value="ALL">Tous les états</option><option value="ACTIVE">Actifs</option><option value="INACTIVE">Désactivés</option></select></div><div className="table-wrap"><table><thead><tr><th>Utilisateur</th><th>Rôle</th><th>État</th><th>Action</th></tr></thead><tbody>{filteredUsers.map(u=><tr key={u.id}><td><div className="table-person"><span className="avatar small-avatar">{initials(u.fullName)}</span><div><strong>{u.fullName}</strong><small className="block muted">{u.email}</small></div></div></td><td>{roles[u.role]||u.role}</td><td><Status active={u.active}/></td><td>{u.role==='ADMIN'?<span className="muted small">Compte protégé</span>:<button className="secondary compact" disabled={busy} onClick={()=>toggle(u)}>{u.active?'Désactiver':'Activer'}</button>}</td></tr>)}</tbody></table>{!filteredUsers.length&&<Empty/>}</div></section>}
  {tab==='reservations'&&<section className="panel"><div className="panel-head"><div><h2>Toutes les demandes</h2><p className="muted small">{filteredReservations.length} demande(s) affichée(s) · données enregistrées</p></div></div><div className="filters"><div className="input-icon search"><Icon name="search" size={18}/><input aria-label="Rechercher une réservation" placeholder="Rechercher une salle, un demandeur…" value={query} onChange={e=>setQuery(e.target.value)}/></div><select aria-label="Filtrer par statut" value={filter} onChange={e=>setFilter(e.target.value)}><option value="ALL">Tous les statuts</option>{Object.entries(labels).map(([s,l])=><option key={s} value={s}>{l}</option>)}</select></div><ReservationTable rows={filteredReservations} busy={busy} onDecision={decide}/></section>}
  {creating&&<Modal title="Créer un utilisateur" onClose={()=>{if(!busy){setCreating(false);setError('');}}}><p className="muted small">Renseignez les informations du nouveau compte.</p><form className="modal-form" onSubmit={create}>{error&&<div className="alert" role="alert">{error}</div>}<label>Nom complet<input required maxLength={150} value={form.fullName} onChange={e=>setForm({...form,fullName:e.target.value})} placeholder="Nom et prénom"/></label><label>Adresse e-mail<input type="email" required maxLength={254} value={form.email} onChange={e=>setForm({...form,email:e.target.value})} placeholder="nom@smartcampus.local"/></label><label>Mot de passe<Password value={form.password} onChange={e=>setForm({...form,password:e.target.value})} autoComplete="new-password" minLength={12} maxLength={72}/><small className="muted">12 caractères minimum, 72 octets maximum.</small></label><label>Rôle<select value={form.role} onChange={e=>setForm({...form,role:e.target.value})}>{Object.entries(roles).map(([r,l])=><option key={r} value={r}>{l}</option>)}</select></label><div className="modal-actions"><button type="button" className="secondary" disabled={busy} onClick={()=>{setCreating(false);setError('');}}>Annuler</button><button className="primary" disabled={busy}>{busy?'Création…':'Créer le compte'}</button></div></form></Modal>}

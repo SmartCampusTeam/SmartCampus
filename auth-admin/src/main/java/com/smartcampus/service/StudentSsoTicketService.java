@@ -21,39 +21,53 @@ public class StudentSsoTicketService {
 
     private final JdbcTemplate jdbcTemplate;
     private final String studentPortalUrl;
+    private final String professorPortalUrl;
     private final SecureRandom secureRandom = new SecureRandom();
 
     public StudentSsoTicketService(
             JdbcTemplate jdbcTemplate,
             @Value("${smartcampus.sso.student-portal-url:${SMARTCAMPUS_SSO_STUDENT_PORTAL_URL:http://localhost:8084/sso/consume}}")
-            String studentPortalUrl) {
+            String studentPortalUrl,@Value("${smartcampus.sso.professor-portal-url:${SMARTCAMPUS_SSO_PROFESSOR_PORTAL_URL:http://localhost:8085/sso/consume}}")
+String professorPortalUrl) {
         this.jdbcTemplate = jdbcTemplate;
         this.studentPortalUrl = studentPortalUrl;
+        this.professorPortalUrl = professorPortalUrl;
     }
 
-    public StudentSsoTicketResponse issue(String email) {
-        byte[] randomBytes = new byte[32];
-        secureRandom.nextBytes(randomBytes);
-        String ticket = Base64.getUrlEncoder()
-                .withoutPadding()
-                .encodeToString(randomBytes);
+   public StudentSsoTicketResponse issue(String email) {
+    return issue(email, "student", studentPortalUrl);
+}
 
-        Instant now = Instant.now();
-        jdbcTemplate.update(
-                "DELETE FROM public.smartcampus_sso_ticket "
-                        + "WHERE consumed_at IS NOT NULL OR expires_at <= CURRENT_TIMESTAMP"
-        );
-        jdbcTemplate.update(
-                "INSERT INTO public.smartcampus_sso_ticket "
-                        + "(ticket_hash, email, created_at, expires_at) VALUES (?, ?, ?, ?)",
-                hash(ticket),
-                email,
-                Timestamp.from(now),
-                Timestamp.from(now.plusSeconds(TICKET_LIFETIME_SECONDS))
-        );
+public StudentSsoTicketResponse issueProfessor(String email) {
+    return issue(email, "professor", professorPortalUrl);
+}
 
-        return new StudentSsoTicketResponse(ticket, studentPortalUrl);
-    }
+private StudentSsoTicketResponse issue(
+        String email, String audience, String targetUrl) {
+    byte[] randomBytes = new byte[32];
+    secureRandom.nextBytes(randomBytes);
+    String ticket = Base64.getUrlEncoder()
+            .withoutPadding()
+            .encodeToString(randomBytes);
+
+    Instant now = Instant.now();
+    jdbcTemplate.update(
+            "DELETE FROM public.smartcampus_sso_ticket "
+                    + "WHERE consumed_at IS NOT NULL OR expires_at <= CURRENT_TIMESTAMP"
+    );
+    jdbcTemplate.update(
+            "INSERT INTO public.smartcampus_sso_ticket "
+                    + "(ticket_hash, email, created_at, expires_at, audience) "
+                    + "VALUES (?, ?, ?, ?, ?)",
+            hash(ticket),
+            email,
+            Timestamp.from(now),
+            Timestamp.from(now.plusSeconds(TICKET_LIFETIME_SECONDS)),
+            audience
+    );
+
+    return new StudentSsoTicketResponse(ticket, targetUrl);
+}
 
     private static String hash(String ticket) {
         try {

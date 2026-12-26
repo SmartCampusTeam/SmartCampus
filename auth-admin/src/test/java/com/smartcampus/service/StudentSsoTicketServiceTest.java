@@ -19,13 +19,14 @@ class StudentSsoTicketServiceTest {
                 CREATE TABLE public.smartcampus_sso_ticket (
                     ticket_hash CHAR(64) PRIMARY KEY,
                     email VARCHAR(255) NOT NULL,
+                    audience VARCHAR(20) NOT NULL,
                     created_at TIMESTAMP WITH TIME ZONE NOT NULL,
                     expires_at TIMESTAMP WITH TIME ZONE NOT NULL,
                     consumed_at TIMESTAMP WITH TIME ZONE
                 )
                 """);
         StudentSsoTicketService service =
-                new StudentSsoTicketService(jdbc, "http://localhost:8084/sso/consume");
+                new StudentSsoTicketService(jdbc, "http://localhost:8084/sso/consume","http://localhost:8085/sso/consume");
 
         StudentSsoTicketResponse response = service.issue("amine@ecole.ma");
 
@@ -42,5 +43,9 @@ class StudentSsoTicketServiceTest {
                 "SELECT email FROM public.smartcampus_sso_ticket",
                 String.class
         )).isEqualTo("amine@ecole.ma");
+        assertThat(jdbc.queryForObject(
+        "SELECT audience FROM public.smartcampus_sso_ticket",
+        String.class
+)).isEqualTo("student");
     }
 }
