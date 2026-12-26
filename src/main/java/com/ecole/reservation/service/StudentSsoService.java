@@ -24,6 +24,7 @@ public class StudentSsoService {
             UPDATE public.smartcampus_sso_ticket
             SET consumed_at = CURRENT_TIMESTAMP
             WHERE ticket_hash = ?
+              AND audience = 'student'
               AND consumed_at IS NULL
               AND expires_at > CURRENT_TIMESTAMP
             RETURNING email
