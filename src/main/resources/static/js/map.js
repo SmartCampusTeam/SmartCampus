@@ -134,7 +134,9 @@ function onFiltre() {
 
 /** Si l'étage affiché ne contient aucune salle du type choisi, bascule sur celui qui en contient. */
 function choisirEtageAuto() {
-  const n = e => state.salles.filter(s => s.etage === e && matches(s)).length;
+  const n = e => state.salles.filter(
+  s => s.batimentId != null && s.etage === e && matches(s)
+).length;
   if (n(selEtage) === 0) {
     const autre = selEtage === 0 ? 1 : 0;
     if (n(autre) > 0) selEtage = autre;
@@ -186,7 +188,11 @@ function pinIcon(couleur) {
 }
 
 function renderBar() {
-  const etages = [...new Set(state.salles.map(s => s.etage))].sort();
+  const etages = [...new Set(
+  state.salles
+    .filter(s => s.batimentId != null && s.etage != null)
+    .map(s => s.etage)
+)].sort((a, b) => a - b);
   const libres = e => state.salles.filter(s => s.etage === e && matches(s) && s.etat !== 'OCCUPEE').length;
   let h = etages.map(e => `<button data-etage="${e}" class="${e === selEtage ? 'active' : ''}">
       ${e === 0 ? 'Rez-de-chaussée' : 'Étage ' + e} <em>${libres(e)}</em></button>`).join('');
@@ -237,7 +243,14 @@ function focusBuilding(b) {
 
 function voirSalle(id) {
   const s = state.salles.find(x => x.id === id);
+  if (!s) return;
+
   const b = batiments.find(x => x.id === s.batimentId);
+  if (!!b || s.etage == null) {
+    toast('Cette salle reste réservable, mais elle n’a pas encore de bâtiment confirmé pour la carte.', 'ko');
+    return;
+  }
+
   selEtage = s.etage;
   focusBat = b;
   renderBar();
@@ -249,15 +262,23 @@ function voirSalle(id) {
 function renderListe() {
   const ordre = { LIBRE: 0, EN_ATTENTE: 1, OCCUPEE: 2 };
   const l = state.salles.filter(s => matches(s) && (!focusBat || s.batimentId === focusBat.id))
-    .sort((a, b) => ordre[a.etat] - ordre[b.etat] || a.batimentNom.localeCompare(b.batimentNom) || a.nom.localeCompare(b.nom));
+    .sort((a, b) =>
+  ordre[a.etat] - ordre[b.etat]
+  || (a.batimentNom || '').localeCompare(b.batimentNom || '')
+  || a.nom.localeCompare(b.nom)
+);
   const reservables = l.filter(s => s.etat !== 'OCCUPEE').length;
   $('#roomList').innerHTML = `
     <div class="list-head"><h3>${l.length} salle(s) correspondent à vos critères${focusBat ? ' — ' + esc(focusBat.nom) : ''}</h3>
       <span class="muted">${reservables} réservable(s) sur ce créneau</span></div>
     <div class="scroll-y"><table><thead><tr><th>Salle</th><th>Type</th><th>Places</th><th>Équipements</th><th>Disponibilité</th><th></th></tr></thead><tbody>
     ${l.map(s => `<tr>
-      <td><b>${esc(s.nom)}</b><br><small class="muted">${esc(s.batimentNom)} · ${s.etage === 0 ? 'RDC' : 'étage ' + s.etage}</small></td>
-      <td>${TYPES_SALLE[s.type]}</td><td>${s.capacite}</td><td>${esc(s.equipements)}</td>
+      <td><b>${esc(s.nom)}</b><br><small class="muted">${esc(s.batimentNom || 'Bâtiment à confirmer')} · ${
+  s.batimentId == null || s.etage == null
+    ? 'localisation à confirmer'
+    : s.etage === 0 ? 'RDC' : 'étage ' + s.etage
+}</small></td>
+      <td>${TYPES_SALLE[s.type] || 'Type non renseigné'}</td><td>${s.capacite}</td><td>${esc(s.equipements)}</td>
       <td><span class="chip ${s.etat}">${ETAT_LABEL[s.etat]}</span><br><small class="muted">${esc(s.detailEtat)}</small></td>
       <td class="right"><button class="btn ghost sm" onclick="voirSalle(${s.id})">${ico('map', 14)} Voir</button>
         ${s.etat !== 'OCCUPEE' ? `<button class="btn sm" onclick="reserverSalle(${s.id})">Réserver</button>` : ''}</td>
@@ -276,7 +297,7 @@ function placeTip(e) {
 function showSalleTip(e, s) {
   const etat = { LIBRE: '✔ Libre', OCCUPEE: '✖ Occupée', EN_ATTENTE: '⏳ Demandes en attente' }[s.etat];
   $('#tip').innerHTML = `<b>${esc(s.nom)}</b>
-    <div>${TYPES_SALLE[s.type]} · ${esc(s.batimentNom)}, ${s.etage === 0 ? 'RDC' : 'étage ' + s.etage}</div>
+    <div>${TYPES_SALLE[s.type] || 'Type non renseigné'} · ${esc(s.batimentNom)}, ${s.etage === 0 ? 'RDC' : 'étage ' + s.etage}</div>
     <div>${s.capacite} places</div><div>${esc(s.equipements)}</div>
     <div class="etat">${etat} — ${esc(s.detailEtat)}</div>
     ${s.etat !== 'OCCUPEE' ? '<small>Cliquez pour réserver</small>' : ''}`;
@@ -297,7 +318,7 @@ function setSalleModal(s) {
   $('#mSalle').textContent = s.nom;
   $('#mSalle').dataset.id = s.id;
   $('#mInfo').innerHTML = `<div class="rc-title">${ico('map', 16)} ${esc(s.batimentNom)} · ${s.etage === 0 ? 'Rez-de-chaussée' : 'Étage ' + s.etage}</div>
-    <div class="rc-meta"><span>${TYPES_SALLE[s.type]}</span><span>${ico('users', 14)} ${s.capacite} places</span></div>
+    <div class="rc-meta"><span>${TYPES_SALLE[s.type] || 'Type non renseigné'}</span><span>${ico('users', 14)} ${s.capacite} places</span></div>
     <small>${esc(s.equipements)}</small>`;
   majAlertes();
 }

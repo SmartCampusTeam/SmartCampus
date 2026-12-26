@@ -83,6 +83,8 @@ public class SecurityConfig {
                 // Espace administrateur
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
 
+                .requestMatchers("/sso/consume").permitAll()
+
                 // Toutes les autres routes nécessitent une connexion
                 .anyRequest().authenticated()
             );

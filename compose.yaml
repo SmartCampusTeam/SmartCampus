@@ -1,36 +1,22 @@
+name: smartcampus-prof
+
 services:
-  # L'application Spring Boot
   api:
     build: .
     image: smartcampus:1.0
     ports:
-      - "8080:8080"
+      - "8085:8086"
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/smartcampus
-      SPRING_DATASOURCE_USERNAME: user
-      SPRING_DATASOURCE_PASSWORD: password
-      SPRING_JPA_HIBERNATE_DDL_AUTO: update
-    depends_on:
-      db:
-        condition: service_healthy
+      SERVER_PORT: "8086"
+      SPRING_DATASOURCE_URL: jdbc:postgresql://aws-0-eu-central-1.pooler.supabase.com:5432/postgres
+      SPRING_DATASOURCE_USERNAME: ${DB_USERNAME:?DB_USERNAME doit être défini}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD doit être défini}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: none
+      SPRING_SQL_INIT_MODE: never
+      SMARTCAMPUS_DEMO_DATA_ENABLED: "false"
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "2"
     volumes:
       - app_data:/app/data
 
-  # La base de données PostgreSQL
-  db:
-    image: postgres:15-alpine
-    environment:
-      POSTGRES_DB: smartcampus
-      POSTGRES_USER: user
-      POSTGRES_PASSWORD: password
-    volumes:
-      - db_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U user -d smartcampus"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-
 volumes:
   app_data:
-  db_data:

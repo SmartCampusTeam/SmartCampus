@@ -11,7 +11,7 @@ import java.util.Optional;
 public interface SalleRepository extends JpaRepository<Salle, Long> {
     
     // LA MÉTHODE QUI MANQUAIT
-    List<Salle> findByActiveTrueOrderByEtageAscNomAsc();
+    List<Salle> findByActiveTrueOrderByNomAsc();
     
     Optional<Salle> findByNom(String nom);
 }

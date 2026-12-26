@@ -12,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -24,7 +25,10 @@ import java.util.List;
 import java.util.Set;
 
 import static com.example.demo.entity.Salle.TypeSalle.*;
-
+@ConditionalOnProperty(
+        name = "smartcampus.demo.data.enabled",
+        havingValue = "true"
+)
 @Component
 @RequiredArgsConstructor
 public class DataLoader implements CommandLineRunner {
@@ -61,6 +65,7 @@ public class DataLoader implements CommandLineRunner {
     private final GroupeRepository groupes;
     private final BatimentRepository batiments;
     private final SalleRepository salles;
+    private final SalleDetailsRepository salleDetails;
     private final SeanceRepository seances;
     private final ReservationRepository reservations;
     private final NotificationRepository notifications;
@@ -153,19 +158,19 @@ public class DataLoader implements CommandLineRunner {
         LocalDate j5 = ouvre(LocalDate.now().plusDays(5));
 
         // Demain matin : des salles confirmées (rouge) et des demandes en attente (orange)
-        resa(benchekroun, "Amphi Théâtre", j1.atTime(8, 30), j1.atTime(12, 30), T_FORMATION, Statut.CONFIRMEE,
+        resa(benchekroun, "Amphi Théâtre", j1.atTime(8, 30), j1.atTime(12, 30), T_FORMATION, Statut.VALIDEE,
                 "Journée d'accueil et d'intégration", "MGSI1", 120,
                 "Présentation de la filière, des outils numériques et des règles de vie du campus pour les nouveaux étudiants.",
                 false, false, null, 120);
-        resa(tazi, "B-06", j1.atTime(8, 30), j1.atTime(10, 30), T_SOUTENANCE, Statut.CONFIRMEE,
+        resa(tazi, "B-06", j1.atTime(8, 30), j1.atTime(10, 30), T_SOUTENANCE, Statut.VALIDEE,
                 "Soutenance de thèse de Mme Alaoui", "DOCT", 20,
                 "Soutenance publique, salle équipée de la visioconférence pour un rapporteur externe.",
                 false, false, null, 150);
-        resa(elAmrani, "F-11", j1.atTime(8, 30), j1.atTime(10, 30), T_FORMATION, Statut.CONFIRMEE,
+        resa(elAmrani, "F-11", j1.atTime(8, 30), j1.atTime(10, 30), T_FORMATION, Statut.VALIDEE,
                 "Atelier Python pour la data", "MASTER", 22,
                 "Atelier pratique sur postes équipés, nécessaire avant le mini-projet de fin de semestre.",
                 false, true, null, 100);
-        resa(elAmrani, "C-03", j1.atTime(9, 0), j1.atTime(11, 0), T_RATTRAPAGE, Statut.CONFIRMEE,
+        resa(elAmrani, "C-03", j1.atTime(9, 0), j1.atTime(11, 0), T_RATTRAPAGE, Statut.VALIDEE,
                 "Réseaux et sécurité", "MGSI3", 30,
                 "Rattrapage de la séance du mardi dernier annulée pour cause de maintenance du réseau.",
                 false, true, null, 80);
@@ -183,7 +188,7 @@ public class DataLoader implements CommandLineRunner {
                 true, true, null, 3);
 
         // Les demandes de Pr. Karoum, à tous les stades
-        resa(karoum, "C-06", j1.atTime(14, 0), j1.atTime(16, 0), T_REUNION, Statut.CONFIRMEE,
+        resa(karoum, "C-06", j1.atTime(14, 0), j1.atTime(16, 0), T_REUNION, Statut.VALIDEE,
                 "Réunion pédagogique du module DevOps", "ENS", 8,
                 "Coordination des TP de DevOps avec les collègues intervenant dans la filière MGSI.",
                 false, false, null, 52);
@@ -206,15 +211,15 @@ public class DataLoader implements CommandLineRunner {
         resa(karoum, "A-15", j4.atTime(10, 0), j4.atTime(12, 0), T_FORMATION, Statut.ANNULEE,
                 "Atelier Terraform", "MASTER", 18,
                 "Initiation à l'infrastructure as code, annulée car reportée à la semaine suivante.", false, false, null, 60);
-        resa(tazi, "C-16", j5.atTime(14, 0), j5.atTime(17, 0), T_SOUTENANCE, Statut.CONFIRMEE,
+        resa(tazi, "C-16", j5.atTime(14, 0), j5.atTime(17, 0), T_SOUTENANCE, Statut.VALIDEE,
                 "Soutenance de thèse de M. Idrissi", "DOCT", 18,
                 "Soutenance publique devant jury, salle équipée en visioconférence pour un membre du jury à distance.",
                 false, false, null, 72);
-        resa(benchekroun, "Amphi Théâtre", j2.atTime(15, 0), j2.atTime(18, 0), T_FORMATION, Statut.CONFIRMEE,
+        resa(benchekroun, "Amphi Théâtre", j2.atTime(15, 0), j2.atTime(18, 0), T_FORMATION, Statut.VALIDEE,
                 "Conférence Industrie 4.0", "MGSI3", 120,
                 "Conférence invitée ouverte aux étudiants de dernière année, forte affluence attendue.",
                 false, false, null, 96);
-        resa(elAmrani, "F-12", j4.atTime(8, 30), j4.atTime(10, 30), T_RATTRAPAGE, Statut.CONFIRMEE,
+        resa(elAmrani, "F-12", j4.atTime(8, 30), j4.atTime(10, 30), T_RATTRAPAGE, Statut.VALIDEE,
                 "Réseaux et sécurité", "MGSI3", 30,
                 "Rattrapage de la séance du mardi annulée pour cause de maintenance du laboratoire réseau.",
                 false, true, null, 40);
@@ -341,13 +346,27 @@ public class DataLoader implements CommandLineRunner {
         creerSalle(b, nom, etage, cell, type, cap, equip);
     }
 
-    private void creerSalle(Batiment b, String nom, int etage, int[] cell, TypeSalle type, int cap, String equip) {
-        Salle s = new Salle();
-        s.setNom(nom); s.setBatiment(b); s.setEtage(etage); s.setType(type);
-        s.setCapacite(cap); s.setEquipements(equip);
-        s.setColonne(cell[0]); s.setLigne(cell[1]); s.setLargeur(cell[2]); s.setHauteur(cell[3]);
-        salles.save(s);
-    }
+    private void creerSalle(Batiment b, String nom, int etage, int[] cell,
+                        TypeSalle type, int cap, String equip) {
+    Salle salle = new Salle();
+    salle.setNom(nom);
+    salle.setBatiment(b.getNom());
+    salle.setCapacite(cap);
+    salle.setActive(true);
+    Salle salleEnregistree = salles.save(salle);
+
+    SalleDetails details = new SalleDetails();
+    details.setSalle(salleEnregistree);
+    details.setBatiment(b);
+    details.setEtage(etage);
+    details.setType(type);
+    details.setEquipements(equip);
+    details.setColonne(cell[0]);
+    details.setLigne(cell[1]);
+    details.setLargeur(cell[2]);
+    details.setHauteur(cell[3]);
+    salleDetails.save(details);
+}
 
     private void seance(Utilisateur ens, String matiere, String groupe, DayOfWeek jour,
                         int h1, int m1, int h2, int m2, String nomSalle) {

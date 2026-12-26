@@ -32,10 +32,11 @@ public final class Dtos {
                                double latitude, double longitude, List<double[]> polygone,
                                int nbEtages, int gridCols, int gridRows, String couleur) {}
 
-    public record SalleView(Long id, String nom, Long batimentId, String batimentNom, int etage,
-                            String type, int capacite, String equipements,
-                            int colonne, int ligne, int largeur, int hauteur,
-                            String etat, String detailEtat) {}
+    public record SalleView(
+        Long id, String nom, Long batimentId, String batimentNom, Integer etage,
+        String type, int capacite, String equipements,
+        Integer colonne, Integer ligne, Integer largeur, Integer hauteur,
+        String etat, String detailEtat) {}
 
     public record SeanceView(Long id, String matiere, String groupe, String jour,
                              LocalTime heureDebut, LocalTime heureFin, String salle) {}

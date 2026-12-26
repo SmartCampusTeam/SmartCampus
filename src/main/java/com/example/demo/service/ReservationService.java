@@ -33,6 +33,10 @@ public class ReservationService {
 
     // ---------- Règles métier partagées ----------
 
+    private static String statutApi(Statut statut) {
+    return statut == Statut.VALIDEE ? "CONFIRMEE" : statut.name();
+}
+
     public static String libelle(Reservation.Type t) {
         return switch (t) {
             case COURS_RATTRAPAGE -> "Rattrapage";
@@ -124,7 +128,7 @@ public class ReservationService {
             throw new SecurityException("Cette réservation ne vous appartient pas");
         if (r.getStatut() == Statut.REFUSEE || r.getStatut() == Statut.ANNULEE)
             throw new IllegalStateException("Cette réservation ne peut plus être annulée");
-        boolean etaitConfirmee = r.getStatut() == Statut.CONFIRMEE;
+        boolean etaitConfirmee = r.getStatut() == Statut.VALIDEE;
         r.setStatut(Statut.ANNULEE);
         reservations.save(r);
         users.findByRole(Role.ADMIN).forEach(a -> notifier(a,
@@ -162,7 +166,7 @@ public class ReservationService {
         Reservation r = demandeEnAttente(id);
         if (existeConfirmee(r.getSalle().getId(), r.getDateDebut(), r.getDateFin(), r.getId()))
             throw new IllegalStateException("Une autre réservation est déjà confirmée sur ce créneau : refusez cette demande");
-        r.setStatut(Statut.CONFIRMEE);
+        r.setStatut(Statut.VALIDEE);
         reservations.save(r);
 
         String suite = "";
@@ -205,9 +209,14 @@ public class ReservationService {
     }
 
     private boolean existeConfirmee(Long salleId, LocalDateTime d, LocalDateTime f, Long exclureId) {
-        return reservations.findByStatutInAndDateDebutBeforeAndDateFinAfter(List.of(Statut.CONFIRMEE), f, d)
-                .stream().anyMatch(x -> x.getSalle().getId().equals(salleId)
-                        && (exclureId == null || !x.getId().equals(exclureId)));
+        return reservations.findOverlapping(
+        List.of(Statut.VALIDEE),
+        d.toLocalDate(),
+        f.toLocalTime(),
+        d.toLocalTime())
+    .stream()
+    .anyMatch(x -> x.getSalle().getId().equals(salleId)
+            && (exclureId == null || !x.getId().equals(exclureId)));
     }
 
     private void notifier(Utilisateur dest, String message) {
@@ -223,14 +232,19 @@ public class ReservationService {
 
     private ReservationView toView(Reservation r) {
         long concurrentes = r.getStatut() != Statut.EN_ATTENTE ? 0 :
-                reservations.findByStatutInAndDateDebutBeforeAndDateFinAfter(
-                                List.of(Statut.EN_ATTENTE), r.getDateFin(), r.getDateDebut()).stream()
-                        .filter(x -> !x.getId().equals(r.getId())
-                                && x.getSalle().getId().equals(r.getSalle().getId())).count();
+              reservations.findOverlapping(
+        List.of(Statut.EN_ATTENTE),
+        r.getDateDebut().toLocalDate(),
+        r.getDateFin().toLocalTime(),
+        r.getDateDebut().toLocalTime())
+    .stream()
+    .filter(x -> !x.getId().equals(r.getId())
+            && x.getSalle().getId().equals(r.getSalle().getId()))
+    .count();
         return new ReservationView(r.getId(), r.getSalle().getId(), r.getSalle().getNom(),
                 r.getDemandeur().getPrenom() + " " + r.getDemandeur().getNom(),
                 r.getDateDebut(), r.getDateFin(), r.getObjet(), r.getNbParticipants(),
-                r.getType().name(), r.getStatut().name(), r.getMotifRefus(),
+                r.getType().name(), statutApi(r.getStatut()), r.getMotifRefus(),
                 r.getDateDemande(), r.getPriorite(), concurrentes,
                 r.getMatiere(), r.getNiveau(), r.getJustification(), r.isUrgent(), r.isNotifierEtudiants());
     }
